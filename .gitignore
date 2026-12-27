@@ -1,0 +1,7 @@
+logs/
+http.csv
+*.log
+dashboard/
+.venv/
+__pycache__/
+.DS_Store
