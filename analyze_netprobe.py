@@ -16,14 +16,15 @@ import pandas as pd
 
 JST = ZoneInfo("Asia/Tokyo")
 # Keep the existing target IDs for compatibility with historical CSVs.
-# The new ID matches the suffix of ping4-google.txt and route4-google.txt.
+# Google target IDs match the suffixes of their ping and route log files.
 TARGETS = {
     "router": ("RTX1300", "#64748b"),
     "4": ("Cloudflare IPv4", "#0072b2"),
     "4-google": ("Google IPv4", "#009e73"),
     "6": ("Cloudflare IPv6", "#d55e00"),
+    "6-google": ("Google IPv6", "#7c3aed"),
 }
-ROUTE_PROTOCOLS = {"4": "IPv4", "4-google": "IPv4", "6": "IPv6"}
+ROUTE_PROTOCOLS = {"4": "IPv4", "4-google": "IPv4", "6": "IPv6", "6-google": "IPv6"}
 PHASES = {"dns_ms": ("DNS", "#94a3b8"), "tcp_ms": ("TCP", "#56b4e9"),
           "tls_ms": ("TLS", "#0072b2"), "wait_ms": ("Request/TTFB", "#e69f00"),
           "body_ms": ("Body transfer", "#009e73")}

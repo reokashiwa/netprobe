@@ -89,7 +89,7 @@ from pathlib import Path
 src, dst = map(Path, sys.argv[1:])
 
 # Allow-list target IDs; additions do not change the JSON object schema.
-PING_TARGETS = {"router", "4", "4-google", "6"}
+PING_TARGETS = {"router", "4", "4-google", "6", "6-google"}
 PING_FIELDS = (
     "transmitted", "received", "parsed", "loss_pct", "mean_ms", "stdev_ms",
     "min_ms", "p50_ms", "p95_ms", "p99_ms", "max_ms",

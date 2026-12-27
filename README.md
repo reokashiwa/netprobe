@@ -74,7 +74,9 @@ changed in the measurement script.
 | --- | --- | --- |
 | `192.168.100.1` | IPv4 | ICMP echo to the local gateway |
 | `1.1.1.1` | IPv4 | ICMP echo to Cloudflare |
+| `8.8.8.8` | IPv4 | ICMP echo to Google |
 | `2606:4700:4700::1111` | IPv6 | ICMPv6 echo to Cloudflare |
+| `2001:4860:4860::8888` | IPv6 | ICMPv6 echo to Google |
 | `https://www.google.com/` | IPv4 | HTTPS transaction using `curl -4` |
 | `https://www.google.com/` | IPv6 | HTTPS transaction using `curl -6` |
 
@@ -83,10 +85,11 @@ tests run in parallel, followed by the two HTTPS tests. HTTPS requests follow
 redirects and use a 5-second connection timeout and a 20-second overall
 timeout.
 
-An additional IPv4 ICMP target, `8.8.8.8` (Google Public DNS), can be useful for
-cross-checking failures against Cloudflare. The additional probe is a raw-log
-diagnostic for now; the original analyzer, JSON exporter, and dashboard cover
-the three ICMP series in the table above.
+Cloudflare and Google Public DNS provide a two-by-two comparison of
+provider and address family. Together with the local gateway, these form
+five ICMP series. The analyzer, JSON exporter, and dashboard support all
+five targets; earlier sessions without the added targets are treated as
+missing measurements, not as packet loss.
 
 Observations retain their original timestamps with time-zone information.
 The supplied scripts and dashboard use Japan Standard Time (JST, UTC+09:00).
@@ -134,7 +137,7 @@ git clone https://github.com/reokashiwa/netprobe.git
 cd netprobe
 
 mkdir -p "$HOME/netprobe"
-cp probe.sh "$HOME/netprobe/"
+cp probe.sh analyze_netprobe.py publish.sh "$HOME/netprobe/"
 ```
 
 For the full pipeline, place the companion scripts
@@ -143,9 +146,10 @@ The collector can also be used independently of either companion script.
 
 Review the configuration at the beginning of `probe.sh` before running it:
 
-- `BASE`: runtime and measurement directory (e.g. `$HOME/netprobe`)
+- `BASE`: runtime and measurement directory (default `$HOME/netprobe`; override with `NETPROBE_BASE`)
 - `ROUTER`: local gateway address
-- `TARGET4` and `TARGET6`: external ICMP targets
+- `TARGET4` and `TARGET6`: Cloudflare ICMP targets
+- `TARGET4_GOOGLE` and `TARGET6_GOOGLE`: Google ICMP targets
 - HTTPS target URL
 - `PING_COUNT` and `PING_INTERVAL`
 - Absolute paths to system commands, particularly curl
@@ -192,7 +196,7 @@ Generated outputs:
 | --- | --- |
 | `ping-summary.csv` | Per-session ICMP statistics |
 | `ping-packets.csv` | Individual successful echo replies |
-| `routes.csv` | IPv4 and IPv6 routing snapshots |
+| `routes.csv` | IPv4 and IPv6 routing snapshots, differentiated by target ID |
 | `http-summary.csv` | HTTPS results and derived phase timings |
 | `netprobe-overview.png` | RTT, loss, HTTPS and empirical RTT distributions |
 | `netprobe-rtt-quantiles.png` | Per-session latency quantiles |
@@ -262,7 +266,9 @@ The reference deployment uses three macOS LaunchAgents under
 | `jp.reo.netprobe.analyze` | 05 | Regenerate statistics and plots |
 | `jp.reo.netprobe.publish` | 10 | Export JSON and publish |
 
-The jp.reo.netprobe.* labels are used in the reference deployment. Users may choose their own reverse-DNS namespace to avoid naming conflicts.
+The `jp.reo.netprobe.*` labels are used in the reference deployment. Users may
+choose their own reverse-DNS namespace to avoid naming conflicts.
+
 In each property list, use `StartCalendarInterval` with the corresponding
 `Minute` value. Set `ProgramArguments` to the absolute executable and script
 paths used in the manual commands above. Include separate
@@ -307,10 +313,14 @@ with explicit success checks is preferable if strict ordering is required.
 │   └── YYYYMMDD-HHMMSS/
 │       ├── timestamp.txt
 │       ├── route4.txt
+│       ├── route4-google.txt
 │       ├── route6.txt
+│       ├── route6-google.txt
 │       ├── ping-router.txt
 │       ├── ping4.txt
+│       ├── ping4-google.txt
 │       ├── ping6.txt
+│       ├── ping6-google.txt
 │       ├── curl4-error.txt
 │       └── curl6-error.txt
 └── dashboard/                 # separate Git repository
@@ -374,7 +384,7 @@ netprobe began as a practical tool for investigating intermittent degradation
 on a dual-stack residential fiber connection. Its design is intentionally small:
 a collector, an offline analyzer, and an optional static dashboard.
 
-Possible next steps include additional target series throughout the analysis
-and publication pipeline, configurable targets, measurement schema versioning
+Possible next steps include centrally configurable targets, additional
+measurement types, measurement schema versioning
 beyond the existing dashboard schema, and tighter integration between
 scheduled stages.
