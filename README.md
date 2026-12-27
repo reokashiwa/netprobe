@@ -262,6 +262,7 @@ The reference deployment uses three macOS LaunchAgents under
 | `jp.reo.netprobe.analyze` | 05 | Regenerate statistics and plots |
 | `jp.reo.netprobe.publish` | 10 | Export JSON and publish |
 
+The jp.reo.netprobe.* labels are used in the reference deployment. Users may choose their own reverse-DNS namespace to avoid naming conflicts.
 In each property list, use `StartCalendarInterval` with the corresponding
 `Minute` value. Set `ProgramArguments` to the absolute executable and script
 paths used in the manual commands above. Include separate
