@@ -88,6 +88,8 @@ from pathlib import Path
 
 src, dst = map(Path, sys.argv[1:])
 
+# Allow-list target IDs; additions do not change the JSON object schema.
+PING_TARGETS = {"router", "4", "4-google", "6"}
 PING_FIELDS = (
     "transmitted", "received", "parsed", "loss_pct", "mean_ms", "stdev_ms",
     "min_ms", "p50_ms", "p95_ms", "p99_ms", "max_ms",
@@ -139,7 +141,7 @@ def numeric_fields(row, fields):
 
 ping = []
 for row in read_csv("ping-summary.csv", ("timestamp", "target", *PING_FIELDS)):
-    if row["target"] not in ("router", "4", "6"):
+    if row["target"] not in PING_TARGETS:
         raise ValueError("Unknown ping target")
     ping.append({
         "timestamp": timestamp(row["timestamp"]),
